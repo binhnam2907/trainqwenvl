@@ -20,7 +20,17 @@ A complete Python-based fine-tuning pipeline for the **Qwen2.5-VL-3B-Instruct** 
 
 ## Installation
 
-### 1. Create a virtual environment
+### Option A: Automatic Setup (Recommended)
+
+Simply run the training script - it handles everything:
+
+```bash
+bash run_training.sh
+```
+
+### Option B: Manual Setup
+
+#### 1. Create a virtual environment
 
 ```bash
 python -m venv venv
@@ -29,13 +39,13 @@ source venv/bin/activate  # Linux/macOS
 venv\Scripts\activate     # Windows
 ```
 
-### 2. Install dependencies
+#### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Install Flash Attention 2 (Optional but Recommended)
+#### 3. Install Flash Attention 2 (Optional but Recommended)
 
 Flash Attention 2 significantly speeds up training and reduces memory usage:
 
@@ -47,10 +57,45 @@ pip install flash-attn --no-build-isolation
 
 ## Quick Start
 
-### Single GPU Training
+### One-Command Training (Recommended)
+
+The easiest way to run training on a CUDA server - handles everything automatically:
 
 ```bash
+bash run_training.sh
+```
+
+This script will:
+1. ✅ Check CUDA/GPU availability
+2. ✅ Create and activate virtual environment
+3. ✅ Install all dependencies (PyTorch + CUDA, requirements.txt)
+4. ✅ Attempt Flash Attention 2 install (falls back to SDPA if fails)
+5. ✅ Verify PyTorch CUDA setup
+6. ✅ Run training with automatic logging
+
+Logs are saved to `outputs/training_YYYYMMDD_HHMMSS.log`.
+
+### Manual Training
+
+If you prefer to run steps manually:
+
+```bash
+# Activate environment
+source venv/bin/activate
+
+# Run training
 python train.py config.yaml
+```
+
+### Configuring GPU Selection
+
+Edit `run_training.sh` to change which GPU to use:
+
+```bash
+# Line 24 in run_training.sh
+export CUDA_VISIBLE_DEVICES=0      # Use GPU 0
+export CUDA_VISIBLE_DEVICES=0,1    # Use GPU 0 and 1
+export CUDA_VISIBLE_DEVICES=1      # Use GPU 1 only
 ```
 
 ### Multi-GPU Training with Accelerate
@@ -293,6 +338,7 @@ pip install bitsandbytes --no-cache-dir
 
 ```
 trainqwenvl/
+├── run_training.sh   # One-command training script (recommended)
 ├── train.py          # Main training script
 ├── config.yaml       # Configuration file
 ├── requirements.txt  # Python dependencies
