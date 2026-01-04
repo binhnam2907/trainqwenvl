@@ -1,0 +1,94 @@
+# =============================================================================
+# Qwen2.5-VL-3B Fine-tuning Configuration
+# =============================================================================
+# Usage: python train.py config.yaml
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Model Configuration
+# -----------------------------------------------------------------------------
+model_name_or_path: "Qwen/Qwen2.5-VL-3B-Instruct"
+trust_remote_code: true
+torch_dtype: "bfloat16"
+# Options: flash_attention_2 (fastest), sdpa, eager
+# Note: flash_attention_2 requires flash-attn package
+attn_implementation: "flash_attention_2"
+
+# -----------------------------------------------------------------------------
+# LoRA Configuration (Parameter-Efficient Fine-Tuning)
+# -----------------------------------------------------------------------------
+use_lora: true
+lora_r: 16                # LoRA rank (higher = more parameters, more capacity)
+lora_alpha: 32            # LoRA alpha (scaling factor, typically 2x rank)
+lora_dropout: 0.05        # Dropout for regularization
+lora_bias: "none"         # Bias training: none, all, or lora_only
+lora_target_modules:
+  - "q_proj"              # Query projection
+  - "k_proj"              # Key projection
+  - "v_proj"              # Value projection
+  - "o_proj"              # Output projection
+  - "gate_proj"           # MLP gate
+  - "up_proj"             # MLP up projection
+  - "down_proj"           # MLP down projection
+
+# -----------------------------------------------------------------------------
+# Quantization Configuration (QLoRA - 4-bit)
+# -----------------------------------------------------------------------------
+use_4bit: true                      # Enable 4-bit quantization
+bnb_4bit_compute_dtype: "bfloat16"  # Compute dtype for quantized layers
+bnb_4bit_quant_type: "nf4"          # Quantization type: nf4 or fp4
+bnb_4bit_use_double_quant: true     # Double quantization for extra memory savings
+
+# -----------------------------------------------------------------------------
+# Dataset Configuration
+# -----------------------------------------------------------------------------
+# Public multimodal datasets:
+# - HuggingFaceM4/VQAv2 (Visual Question Answering)
+# - liuhaotian/LLaVA-Instruct-150K (Instruction following)
+# - BAAI/DataOptim-LLaVA (Optimized LLaVA data)
+dataset_name: "HuggingFaceM4/VQAv2"
+dataset_config: null                # Dataset configuration (if applicable)
+dataset_split: "train"              # Split to use for training
+streaming: true                     # Enable streaming to prevent OOM
+max_seq_length: 2048                # Maximum sequence length
+
+# Column mappings (adjust based on your dataset)
+image_column: "image"
+question_column: "question"
+answer_column: "multiple_choice_answer"
+preprocessing_num_workers: 4
+
+# -----------------------------------------------------------------------------
+# Training Configuration
+# -----------------------------------------------------------------------------
+output_dir: "./outputs/qwen2.5-vl-3b-finetuned"
+num_train_epochs: 1
+max_steps: -1                       # Set to positive value to limit steps
+
+# Batch size configuration
+# Effective batch size = per_device_train_batch_size * gradient_accumulation_steps * num_gpus
+per_device_train_batch_size: 1      # Keep at 1 for VLM to prevent OOM
+gradient_accumulation_steps: 8      # Accumulate for larger effective batch
+
+# Optimizer configuration
+learning_rate: 2.0e-4               # Learning rate (2e-4 is good for QLoRA)
+weight_decay: 0.01                  # L2 regularization
+warmup_ratio: 0.03                  # Warmup as fraction of total steps
+lr_scheduler_type: "cosine"         # Learning rate scheduler
+optim: "paged_adamw_8bit"           # Memory-efficient optimizer
+
+# Precision and memory optimization
+bf16: true                          # Use bfloat16 mixed precision
+fp16: false                         # Alternative: use fp16 (less stable)
+gradient_checkpointing: true        # Trade compute for memory
+
+# Logging and checkpointing
+logging_steps: 10                   # Log every N steps
+save_steps: 500                     # Save checkpoint every N steps
+save_total_limit: 3                 # Keep only last N checkpoints
+report_to: "tensorboard"            # Logging backend: tensorboard, wandb, none
+
+# Data loading
+dataloader_pin_memory: false        # Disable to save CPU memory
+remove_unused_columns: false        # Keep all columns for custom processing
+

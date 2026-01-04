@@ -1,0 +1,48 @@
+# =============================================================================
+# Qwen2.5-VL Fine-tuning Dependencies
+# =============================================================================
+# Install with: pip install -r requirements.txt
+# For Flash Attention 2: pip install flash-attn --no-build-isolation
+# =============================================================================
+
+# Core ML frameworks
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Hugging Face ecosystem
+transformers>=4.45.0
+datasets>=2.18.0
+accelerate>=0.27.0
+tokenizers>=0.15.0
+safetensors>=0.4.0
+
+# Parameter-efficient fine-tuning
+peft>=0.10.0
+
+# Training utilities
+trl>=0.8.0
+
+# Quantization support (QLoRA)
+bitsandbytes>=0.43.0
+
+# Qwen-VL specific utilities
+qwen-vl-utils>=0.0.8
+
+# Image processing
+Pillow>=10.0.0
+
+# Configuration and utilities
+PyYAML>=6.0
+scipy>=1.11.0
+
+# Logging and monitoring
+tensorboard>=2.15.0
+# wandb>=0.16.0  # Uncomment for Weights & Biases logging
+
+# Optional: Flash Attention 2 for faster training
+# Install separately with: pip install flash-attn --no-build-isolation
+# flash-attn>=2.5.0
+
+# Optional: DeepSpeed for multi-GPU training
+# deepspeed>=0.13.0
+
